@@ -1,0 +1,5 @@
+docker build -t messina-ocanne-flask-app .
+docker run -d -p 5000:5000 --name flask_container messina-ocanne-flask-app
+docker login
+docker tag messina-ocanne-flask-app messinaocanne/messina-ocanne-flask-app:latest
+docker push messinaocanne/messina-ocanne-flask-app:latest

@@ -1,0 +1,19 @@
+pipeline {
+    agent any
+    environment {
+        DOCKER_HUB_USER = 'messinaocanne'
+        IMAGE_NAME = 'messina-ocanne-flask-app'
+        DOCKER_HUB_CREDS = credentials('dockerhub-credentials-id') 
+    }
+    stages {
+        stage('Clonage') { steps { checkout scm } }
+        stage('Image') { steps { sh "docker build -t ${IMAGE_NAME} ." } }
+        stage('Publication') {
+            steps {
+                sh "echo ${DOCKER_HUB_CREDS_PSW} | docker login -u ${DOCKER_HUB_CREDS_USR} --password-stdin"
+                sh "docker tag ${IMAGE_NAME} ${DOCKER_HUB_USER}/${IMAGE_NAME}:latest"
+                sh "docker push ${DOCKER_HUB_USER}/${IMAGE_NAME}:latest"
+            }
+        }
+    }
+}

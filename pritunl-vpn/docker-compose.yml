@@ -1,0 +1,38 @@
+version: '3.8'
+services:
+  pritunl-db:
+    image: mongo:${MONGO_VERSION}
+    container_name: pritunl-mongodb
+    restart: always
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ./volumes/mongodb:/data/db
+    networks:
+      - vpn-network
+
+  pritunl-server:
+    image: jippi/pritunl:${PRITUNL_VERSION}
+    container_name: pritunl-vpn-server
+    restart: always
+    privileged: true
+    depends_on:
+      - pritunl-db
+    environment:
+      - TZ=${TZ}
+      - MONGODB_URI=mongodb://pritunl-db:27017/pritunl
+    volumes:
+      - ./volumes/pritunl:/var/lib/pritunl
+      - /lib/modules:/lib/modules:ro
+    ports:
+      - "80:80"
+      - "443:443"
+      - "1194:1194/udp"
+    devices:
+      - "/dev/net/tun:/dev/net/tun"
+    networks:
+      - vpn-network
+
+networks:
+  vpn-network:
+    driver: bridge
